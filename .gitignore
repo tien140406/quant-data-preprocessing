@@ -3,3 +3,5 @@ __pycache__/
 book/_build/
 data/raw/*
 !data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
