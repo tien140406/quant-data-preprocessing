@@ -1,0 +1,5 @@
+title: Data Preprocessing Project
+author: <Họ tên - MSSV>
+execute:
+  execute_notebooks: force
+  timeout: 1800
