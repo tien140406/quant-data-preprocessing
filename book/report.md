@@ -32,7 +32,7 @@ Phần dư / phương sai: giá BTC chỉ 0.1–0.3% (do xu hướng chi phối,
 | Isolation Forest (cửa sổ 7 ngày) | 30 | có | không | không |
 | STL + MAD | 284 | có | có | có |
 
-Độ trùng (Jaccard) giữa các cặp chỉ 0.05–0.16: ba phương pháp định nghĩa "bất thường" khác nhau. STL + MAD bắt được cả ba sự kiện nhưng cờ ~10% chuỗi, nên độ bao phủ cao không đồng nghĩa chính xác. Isolation Forest bỏ sót Luna và FTX vì nhìn hình dạng cả tuần, trong khi đó là các cú sập kéo dài vài ngày.
+Độ trùng (Jaccard) giữa các cặp chỉ 0.05–0.16: ba phương pháp định nghĩa "bất thường" khác nhau. STL + MAD bắt được cả ba sự kiện nhưng cờ ~10% chuỗi, nên độ bao phủ cao không đồng nghĩa chính xác. Số điểm cờ của Isolation Forest (30, khoảng 1%) do tham số `contamination=0.01` đặt trước, nên không so sánh trực tiếp với hai phương pháp còn lại. Nó bỏ sót Luna và FTX chủ yếu vì tham số này quá thấp: khi tăng lên 0.02 thì bắt được FTX, lên 0.05 thì bắt được cả Luna (thử nghiệm bổ sung, chưa đưa vào notebook).
 
 ### 1.5 Dự báo và rò rỉ dữ liệu
 Chia 80/20 theo thời gian. Mục tiêu `return` ngày mai: Random Forest MAE 0.01697, không tốt hơn baseline trung bình (0.01688). Mục tiêu `|return|` ngày mai: Random Forest MAE 0.01203, tốt hơn baseline trung bình (0.01469) và baseline "hôm qua" (0.01593), nhờ volatility clustering (feature quan trọng nhất là `std30`).
