@@ -1,0 +1,994 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Text – IMDB 50K Movie Reviews &#8212; Data Preprocessing Project</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '06_text';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Báo cáo so sánh và thảo luận" href="report.html" />
+    <link rel="prev" title="Time Series – EDA, Feature, Anomaly, Forecasting, Granger" href="03_temporal.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Preprocessing Project</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Giới thiệu
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="02_preprocessing.html">Time Series – Tiền xử lý</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_temporal.html">Time Series – EDA, Feature, Anomaly, Forecasting, Granger</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Text – IMDB 50K Movie Reviews</a></li>
+<li class="toctree-l1"><a class="reference internal" href="report.html">Báo cáo so sánh và thảo luận</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/06_text.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Text – IMDB 50K Movie Reviews</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-eda">1. Text EDA</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-chuan-hoa">2. Pipeline chuẩn hóa</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tokenization">3. Tokenization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stop-words">4. Stop words</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stemming-va-lemmatization">5. Stemming và Lemmatization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vector-hoa-va-phan-tich-khong-gian-dac-trung">6. Vector hóa và phân tích không gian đặc trưng</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nang-cao-sentence-embeddings">7. [Nâng cao] Sentence embeddings</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="text-imdb-50k-movie-reviews">
+<h1>Text – IMDB 50K Movie Reviews<a class="headerlink" href="#text-imdb-50k-movie-reviews" title="Link to this heading">#</a></h1>
+<p>Bài toán: phân loại cảm xúc (pos/neg). 50.000 review, cân bằng 25.000/25.000.</p>
+<p><strong>Quy ước để chạy nhanh mà vẫn đúng</strong></p>
+<ul class="simple">
+<li><p>EDA dùng toàn bộ 50K review.</p></li>
+<li><p>Các thí nghiệm có mô hình (CV, vector hóa) dùng mẫu phân tầng 20.000 review từ tập train (<code class="docutils literal notranslate"><span class="pre">sub</span></code>) và 5.000 từ tập test (<code class="docutils literal notranslate"><span class="pre">test_sub</span></code>), seed cố định.</p></li>
+<li><p>Mọi bộ vector hóa nằm <strong>trong Pipeline</strong> để được fit lại theo từng fold, tránh rò rỉ từ vựng giữa train và validation.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span><span class="p">;</span> <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="o">,</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span><span class="o">,</span><span class="w"> </span><span class="nn">nltk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dataset</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stopwords"</span><span class="p">,</span> <span class="s2">"wordnet"</span><span class="p">,</span> <span class="s2">"omw-1.4"</span><span class="p">,</span> <span class="s2">"punkt"</span><span class="p">,</span> <span class="s2">"punkt_tab"</span><span class="p">):</span> <span class="n">nltk</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">RAW</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../data/raw"</span><span class="p">);</span> <span class="n">RAW</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">RAW</span> <span class="o">/</span> <span class="s2">"imdb.parquet"</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">load_dataset</span><span class="p">(</span><span class="s2">"stanfordnlp/imdb"</span><span class="p">)</span>
+    <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">d</span><span class="p">[</span><span class="s2">"train"</span><span class="p">]</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">split</span><span class="o">=</span><span class="s2">"train"</span><span class="p">),</span> <span class="n">d</span><span class="p">[</span><span class="s2">"test"</span><span class="p">]</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">split</span><span class="o">=</span><span class="s2">"test"</span><span class="p">)])</span><span class="o">.</span><span class="n">to_parquet</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"label_name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"neg"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"pos"</span><span class="p">})</span>
+<span class="n">sub</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">split</span> <span class="o">==</span> <span class="s2">"train"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label"</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">test_sub</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">split</span> <span class="o">==</span> <span class="s2">"test"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label"</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">2500</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">df</span><span class="o">.</span><span class="n">label_name</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="s2">"| sub:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sub</span><span class="p">),</span> <span class="s2">"| test_sub:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_sub</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(50000, 4) {'neg': 25000, 'pos': 25000} | sub: 20000 | test_sub: 5000
+</pre></div>
+</div>
+</div>
+</div>
+<section id="text-eda">
+<h2>1. Text EDA<a class="headerlink" href="#text-eda" title="Link to this heading">#</a></h2>
+<p>Độ dài theo lớp (từ, ký tự), Mann-Whitney U (không giả định chuẩn), word cloud, top-50 từ, TTR và Zipf.
+Review IMDB chứa thẻ HTML <code class="docutils literal notranslate"><span class="pre">&lt;br</span> <span class="pre">/&gt;</span></code>; ta bỏ thẻ trước khi đếm từ, nếu không <code class="docutils literal notranslate"><span class="pre">br</span></code> sẽ chiếm top.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[</span><span class="s2">"n_words"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">();</span> <span class="n">df</span><span class="p">[</span><span class="s2">"n_chars"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label_name"</span><span class="p">)[[</span><span class="s2">"n_words"</span><span class="p">,</span> <span class="s2">"n_chars"</span><span class="p">]]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">mannwhitneyu</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">n_words</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">label</span> <span class="o">==</span> <span class="mi">1</span><span class="p">],</span> <span class="n">df</span><span class="o">.</span><span class="n">n_words</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">label</span> <span class="o">==</span> <span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mann-Whitney U (độ dài từ pos vs neg): U=</span><span class="si">{</span><span class="n">u</span><span class="o">.</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.3e</span><span class="si">}</span><span class="s2">, p=</span><span class="si">{</span><span class="n">u</span><span class="o">.</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"n_words"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"label_name"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1200</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"n_chars"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"label_name"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6000</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">nltk.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">stopwords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">wordcloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">WordCloud</span>
+<span class="n">SW</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">stopwords</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="s2">"english"</span><span class="p">))</span>
+<span class="n">tokenize</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z']+"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;[^&gt;]+&gt;"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">lower</span><span class="p">()))</span>
+<span class="n">cnt</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">Counter</span><span class="p">(</span><span class="n">tokenize</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">text</span><span class="p">)))</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label_name"</span><span class="p">)}</span>
+<span class="n">top</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="p">[(</span><span class="n">w</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">v</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="mi">400</span><span class="p">)</span> <span class="k">if</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">SW</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">][:</span><span class="mi">50</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cnt</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">top</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">cnt</span><span class="p">):</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">WordCloud</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">background_color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span><span class="o">.</span><span class="n">generate_from_frequencies</span><span class="p">(</span>
+        <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">c</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cnt</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">SW</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">}))</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">k</span><span class="p">);</span> <span class="n">a</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">ttr_corpus</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cnt</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">ttr_review</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">t</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="mi">1</span><span class="p">))(</span><span class="n">tokenize</span><span class="p">(</span><span class="n">s</span><span class="p">))))</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label_name"</span><span class="p">)</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"TTR toàn corpus:"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ttr_corpus</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span> <span class="s2">"| TTR trung bình theo review:"</span><span class="p">,</span> <span class="n">ttr_review</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+
+<span class="n">allc</span> <span class="o">=</span> <span class="n">cnt</span><span class="p">[</span><span class="s2">"pos"</span><span class="p">]</span> <span class="o">+</span> <span class="n">cnt</span><span class="p">[</span><span class="s2">"neg"</span><span class="p">]</span>
+<span class="n">freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">allc</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">));</span> <span class="n">rank</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">slope</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">rank</span><span class="p">[:</span><span class="mi">5000</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">freq</span><span class="p">[:</span><span class="mi">5000</span><span class="p">]),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">rank</span><span class="p">,</span> <span class="n">freq</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zipf: log-log, độ dốc (5000 từ đầu) = </span><span class="si">{</span><span class="n">slope</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"rank"</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"tần suất"</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Số từ khác nhau: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> | độ dốc Zipf: </span><span class="si">{</span><span class="n">slope</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>           n_words               n_chars               
+              mean median    std    mean median     std
+label_name                                             
+neg          229.5  174.0  164.9  1294.1  973.0   945.9
+pos          232.8  172.0  177.5  1324.8  968.0  1031.5
+Mann-Whitney U (độ dài từ pos vs neg): U=3.090e+08, p=0.0287
+</pre></div>
+</div>
+<img alt="_images/1c845971fb5b38fdd60755406bef17b9a0996ccd9e952c7bee1d3496d1a56d9f.png" src="_images/1c845971fb5b38fdd60755406bef17b9a0996ccd9e952c7bee1d3496d1a56d9f.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>               neg             pos
+0    movie (49579)    film (40997)
+1     film (36682)   movie (37445)
+2      one (26032)     one (27003)
+3     like (22435)    like (17707)
+4     even (15248)    good (14983)
+5      bad (14664)   great (12941)
+6     good (14663)   story (12827)
+7    would (13750)    well (12723)
+8   really (12338)    time (12717)
+9     time (12315)     see (12246)
+10     see (10729)    also (10789)
+11   story (10126)  really (10736)
+12    much (10109)   would (10472)
+13     get (10087)     even (9616)
+14     make (9345)    first (9219)
+15   people (9292)     much (9200)
+16    could (9067)     love (8632)
+17     made (8787)   people (8535)
+18     well (8531)     best (8492)
+19    first (8348)      get (8250)
+</pre></div>
+</div>
+<img alt="_images/f28974ebad9318c4b7e6a60f71c736cc8a5c3880070c4cc0db97e8ae71db4870.png" src="_images/f28974ebad9318c4b7e6a60f71c736cc8a5c3880070c4cc0db97e8ae71db4870.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>TTR toàn corpus: {'neg': 0.0146, 'pos': 0.0151} | TTR trung bình theo review: {'neg': 0.658, 'pos': 0.652}
+</pre></div>
+</div>
+<img alt="_images/e95c71c63c75f6c70000361f031c0885d66311101b56ee13557b41c5019b6d40.png" src="_images/e95c71c63c75f6c70000361f031c0885d66311101b56ee13557b41c5019b6d40.png" />
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Số từ khác nhau: 119,351 | độ dốc Zipf: -1.143
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Độ dài:</strong> số từ trung bình 229.5 (neg) và 232.8 (pos); phân phối lệch phải (trung bình lớn hơn trung vị 174 và 172).</p></li>
+<li><p><strong>Mann-Whitney:</strong> p = 0.029 nên có ý nghĩa thống kê ở mức 5%, nhưng chênh lệch thực tế chỉ khoảng 1.4% nên ý nghĩa thực tế nhỏ; trung bình pos cao hơn nhưng trung vị pos lại thấp hơn, nên không kết luận pos dài hơn.</p></li>
+<li><p><strong>Từ phổ biến:</strong> từ đứng đầu của hai lớp gần giống nhau (movie, film, one, like); khác biệt nằm ở các từ cảm xúc như bad (neg) và great, well, love (pos).</p></li>
+<li><p><strong>TTR:</strong> toàn corpus 0.0146 (neg) và 0.0151 (pos); TTR theo review 0.658 và 0.652, không khác biệt đáng kể giữa hai lớp. TTR toàn corpus nhỏ hơn nhiều vì TTR giảm khi văn bản dài.</p></li>
+<li><p><strong>Zipf:</strong> độ dốc −1.14 gần −1 theo lý thuyết; có 119.351 từ khác nhau, phần lớn xuất hiện rất ít lần.</p></li>
+</ul>
+</section>
+<section id="pipeline-chuan-hoa">
+<h2>2. Pipeline chuẩn hóa<a class="headerlink" href="#pipeline-chuan-hoa" title="Link to this heading">#</a></h2>
+<p>Mỗi bước được áp <strong>cộng dồn</strong>, ta đo từ vựng (tách theo khoảng trắng), độ dài trung bình sau từng bước.</p>
+<p>“Có điều kiện” ở bước ký tự đặc biệt/số: giữ dấu nháy đơn <code class="docutils literal notranslate"><span class="pre">'</span></code> vì <code class="docutils literal notranslate"><span class="pre">don't</span></code>, <code class="docutils literal notranslate"><span class="pre">isn't</span></code> mang nghĩa phủ định; bỏ chữ số và các ký tự còn lại.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">steps</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"raw"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"lowercase"</span><span class="p">,</span> <span class="nb">str</span><span class="o">.</span><span class="n">lower</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"bỏ HTML"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;[^&gt;]+&gt;"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"bỏ URL"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"https?://\S+|www\.\S+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"bỏ @mention/#hashtag"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[@#]\w+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"bỏ số + ký tự đặc biệt (giữ ')"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^a-z' ]"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"chuẩn hóa khoảng trắng"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()),</span>
+<span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">apply_steps</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">upto</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">[:</span><span class="n">upto</span><span class="p">]:</span> <span class="n">series</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">series</span>
+
+<span class="n">rows</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">sub</span><span class="o">.</span><span class="n">text</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"bước"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"vocab"</span><span class="p">:</span> <span class="nb">len</span><span class="p">({</span><span class="n">w</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">cur</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()}),</span>
+                 <span class="s2">"từ/review"</span><span class="p">:</span> <span class="n">cur</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">split</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"ký tự/review"</span><span class="p">:</span> <span class="n">cur</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">len</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()})</span>
+<span class="n">normalization_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"bước"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">normalization_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+
+<span class="n">sub</span><span class="p">[</span><span class="s2">"punct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">apply_steps</span><span class="p">(</span><span class="n">sub</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="mi">5</span><span class="p">);</span>  <span class="n">test_sub</span><span class="p">[</span><span class="s2">"punct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">apply_steps</span><span class="p">(</span><span class="n">test_sub</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>   <span class="c1"># còn dấu câu (cho tách câu)</span>
+<span class="n">sub</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">]</span> <span class="o">=</span> <span class="n">apply_steps</span><span class="p">(</span><span class="n">sub</span><span class="o">.</span><span class="n">text</span><span class="p">);</span>     <span class="n">test_sub</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">]</span> <span class="o">=</span> <span class="n">apply_steps</span><span class="p">(</span><span class="n">test_sub</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Ví dụ:"</span><span class="p">,</span> <span class="n">sub</span><span class="o">.</span><span class="n">clean</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="mi">200</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>                                 vocab  từ/review  ký tự/review
+bước                                                           
+raw                             243886      233.1        1321.5
+lowercase                       219063      233.1        1321.5
+bỏ HTML                         205727      230.8        1301.1
+bỏ URL                          205650      230.8        1300.9
+bỏ @mention/#hashtag            205601      230.8        1300.9
+bỏ số + ký tự đặc biệt (giữ ')   77433      231.7        1300.9
+chuẩn hóa khoảng trắng           77433      231.7        1260.6
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Ví dụ: i saw this movie not knowing anything about it before hand the plot was terrible with large gaps of information missing the movie didn't have the battle of wits feel to me the actors just spewed out m
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Từ vựng giảm mạnh:</strong> từ 243.886 (raw) còn 77.433 sau toàn pipeline.</p></li>
+<li><p><strong>Bước giảm nhiều nhất:</strong> bỏ số và ký tự đặc biệt (205.601 → 77.433), vì dấu câu dính vào từ nên “movie.” và “movie,” bị tính là hai từ khác nhau.</p></li>
+<li><p><strong>Lowercase</strong> giảm thêm khoảng 25.000 từ (243.886 → 219.063) do gộp “Movie” và “movie”.</p></li>
+<li><p><strong>Bỏ HTML</strong> giảm khoảng 13.000 từ và làm ngắn review (233.1 → 230.8 từ); bỏ URL và mention gần như không đổi vì IMDB ít có chúng.</p></li>
+<li><p><strong>Chuẩn hóa khoảng trắng</strong> không đổi từ vựng nhưng giảm ký tự trung bình (1300.9 → 1260.6).</p></li>
+</ul>
+</section>
+<section id="tokenization">
+<h2>3. Tokenization<a class="headerlink" href="#tokenization" title="Link to this heading">#</a></h2>
+<p>So sánh bốn cách: <strong>word</strong> (NLTK), <strong>sentence</strong> (NLTK, trên văn bản còn dấu câu), <strong>character</strong>, <strong>subword BPE</strong> (HuggingFace, vocab 8000, train trên tập train).
+Thước đo: kích thước từ vựng, <strong>OOV rate</strong> (tỉ lệ token ở test không có trong từ vựng train), độ dài token trung bình.
+Dùng 5.000 review train và 2.000 test.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.tokenize</span><span class="w"> </span><span class="kn">import</span> <span class="n">NLTKWordTokenizer</span><span class="p">,</span> <span class="n">sent_tokenize</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tokenizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tokenizer</span><span class="p">,</span> <span class="n">models</span><span class="p">,</span> <span class="n">trainers</span><span class="p">,</span> <span class="n">pre_tokenizers</span>
+<span class="n">tk_tr</span><span class="p">,</span> <span class="n">tk_te</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">test_sub</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">wt</span> <span class="o">=</span> <span class="n">NLTKWordTokenizer</span><span class="p">()</span>
+<span class="n">bpe</span> <span class="o">=</span> <span class="n">Tokenizer</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">BPE</span><span class="p">(</span><span class="n">unk_token</span><span class="o">=</span><span class="s2">"[UNK]"</span><span class="p">));</span> <span class="n">bpe</span><span class="o">.</span><span class="n">pre_tokenizer</span> <span class="o">=</span> <span class="n">pre_tokenizers</span><span class="o">.</span><span class="n">Whitespace</span><span class="p">()</span>
+<span class="n">bpe</span><span class="o">.</span><span class="n">train_from_iterator</span><span class="p">(</span><span class="n">tk_tr</span><span class="o">.</span><span class="n">clean</span><span class="p">,</span> <span class="n">trainers</span><span class="o">.</span><span class="n">BpeTrainer</span><span class="p">(</span><span class="n">vocab_size</span><span class="o">=</span><span class="mi">8000</span><span class="p">,</span> <span class="n">special_tokens</span><span class="o">=</span><span class="p">[</span><span class="s2">"[UNK]"</span><span class="p">]))</span>
+
+<span class="n">schemes</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"word (NLTK)"</span><span class="p">:</span>   <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">d</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">wt</span><span class="o">.</span><span class="n">tokenize</span><span class="p">(</span><span class="n">s</span><span class="p">)],</span>
+    <span class="s2">"sentence"</span><span class="p">:</span>      <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">d</span><span class="p">[</span><span class="s2">"punct"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">sent_tokenize</span><span class="p">(</span><span class="n">s</span><span class="p">)],</span>
+    <span class="s2">"character"</span><span class="p">:</span>     <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">d</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">],</span>
+    <span class="s2">"subword (BPE)"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">d</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">bpe</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">tokens</span><span class="p">],</span>
+<span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">schemes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">tr</span><span class="p">,</span> <span class="n">te</span> <span class="o">=</span> <span class="n">fn</span><span class="p">(</span><span class="n">tk_tr</span><span class="p">),</span> <span class="n">fn</span><span class="p">(</span><span class="n">tk_te</span><span class="p">)</span>
+    <span class="n">V</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">tr</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"vocab"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">V</span><span class="p">),</span> <span class="s2">"OOV rate (test)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">V</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">te</span><span class="p">]),</span>
+                  <span class="s2">"độ dài token TB"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">te</span><span class="p">]),</span> <span class="s2">"số token/review"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">te</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">tk_te</span><span class="p">)}</span>
+<span class="n">tokenization_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tokenization_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>                 vocab  OOV rate (test)  độ dài token TB  số token/review
+word (NLTK)    38124.0           0.0193           4.3375         240.9455
+sentence       60664.0           0.9812         104.9231          12.4535
+character         28.0           0.0000           1.0000        1279.6520
+subword (BPE)   7887.0           0.0000           3.7747         276.8720
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Word (NLTK):</strong> vocab 38.124, OOV 1.9%, token dài trung bình 4.34 ký tự.</p></li>
+<li><p><strong>Sentence:</strong> vocab 60.664 và OOV 98.1%, vì gần như câu nào ở tập test cũng chưa từng xuất hiện ở train.</p></li>
+<li><p><strong>Character:</strong> vocab chỉ 28, OOV 0%, nhưng mỗi review thành khoảng 1280 token và mất nghĩa của từ.</p></li>
+<li><p><strong>BPE (8000):</strong> vocab 7.887, OOV 0%, nhỏ hơn word khoảng 5 lần mà vẫn không có từ lạ vì từ hiếm được chia thành mảnh quen.</p></li>
+<li><p><strong>Kết luận:</strong> token càng lớn thì càng thưa và càng dễ OOV; BPE cân bằng tốt giữa kích thước từ vựng và OOV.</p></li>
+</ul>
+</section>
+<section id="stop-words">
+<h2>4. Stop words<a class="headerlink" href="#stop-words" title="Link to this heading">#</a></h2>
+<p>Ba biến thể: giữ nguyên, bỏ stop words NLTK, bỏ stop words <strong>nhưng giữ từ phủ định</strong> (<code class="docutils literal notranslate"><span class="pre">not</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span></code>, <code class="docutils literal notranslate"><span class="pre">nor</span></code>, <code class="docutils literal notranslate"><span class="pre">*n't</span></code>).
+Đo: vocab, MI trung bình giữa từ (nhị phân) và nhãn, Naive Bayes 5-fold CV.</p>
+<blockquote>
+<div><p>MI trung bình tính trên <em>tập từ còn lại</em>, nên mỗi biến thể được tính trên một từ vựng khác nhau. Chỉ số này rất nhỏ (~1e-4) và đổi rất ít, đừng dùng nó một mình để kết luận; hãy đối chiếu với độ chính xác CV.</p>
+</div></blockquote>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span><span class="p">,</span> <span class="n">TfidfVectorizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.naive_bayes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultinomialNB</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_score</span><span class="p">,</span> <span class="n">StratifiedKFold</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">mutual_info_classif</span>
+
+<span class="n">cv5</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">negs</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">SW</span> <span class="k">if</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"no"</span><span class="p">,</span> <span class="s2">"nor"</span><span class="p">,</span> <span class="s2">"not"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">w</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"n't"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">w</span> <span class="ow">in</span>
+        <span class="p">{</span><span class="s2">"don"</span><span class="p">,</span> <span class="s2">"didn"</span><span class="p">,</span> <span class="s2">"doesn"</span><span class="p">,</span> <span class="s2">"isn"</span><span class="p">,</span> <span class="s2">"wasn"</span><span class="p">,</span> <span class="s2">"weren"</span><span class="p">,</span> <span class="s2">"won"</span><span class="p">,</span> <span class="s2">"wouldn"</span><span class="p">,</span> <span class="s2">"couldn"</span><span class="p">,</span> <span class="s2">"shouldn"</span><span class="p">,</span> <span class="s2">"hasn"</span><span class="p">,</span> <span class="s2">"haven"</span><span class="p">,</span> <span class="s2">"hadn"</span><span class="p">,</span> <span class="s2">"aren"</span><span class="p">,</span> <span class="s2">"ain"</span><span class="p">,</span> <span class="s2">"mustn"</span><span class="p">,</span> <span class="s2">"needn"</span><span class="p">,</span> <span class="s2">"shan"</span><span class="p">,</span> <span class="s2">"mightn"</span><span class="p">}}</span>
+<span class="n">variants</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"giữ nguyên"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"bỏ stop words"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">SW</span><span class="p">),</span> <span class="s2">"bỏ stop words, giữ phủ định"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">SW</span> <span class="o">-</span> <span class="n">negs</span><span class="p">)}</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">values</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sw</span> <span class="ow">in</span> <span class="n">variants</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">cvz</span> <span class="o">=</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">binary</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stop_words</span><span class="o">=</span><span class="n">sw</span><span class="p">)</span>
+    <span class="n">Xb</span> <span class="o">=</span> <span class="n">cvz</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">sub</span><span class="o">.</span><span class="n">clean</span><span class="p">)</span>
+    <span class="n">mi</span> <span class="o">=</span> <span class="n">mutual_info_classif</span><span class="p">(</span><span class="n">Xb</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">discrete_features</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">make_pipeline</span><span class="p">(</span><span class="n">CountVectorizer</span><span class="p">(</span><span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">stop_words</span><span class="o">=</span><span class="n">sw</span><span class="p">),</span> <span class="n">MultinomialNB</span><span class="p">()),</span> <span class="n">sub</span><span class="o">.</span><span class="n">clean</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"vocab (min_df=5)"</span><span class="p">:</span> <span class="n">Xb</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"MI TB"</span><span class="p">:</span> <span class="n">mi</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"NB acc (5-fold)"</span><span class="p">:</span> <span class="n">acc</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"std"</span><span class="p">:</span> <span class="n">acc</span><span class="o">.</span><span class="n">std</span><span class="p">()}</span>
+<span class="n">stopword_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stopword_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Số từ phủ định được giữ lại:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">negs</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>                             vocab (min_df=5)    MI TB  NB acc (5-fold)      std
+giữ nguyên                            24131.0  0.00015           0.8416  0.00383
+bỏ stop words                         23988.0  0.00014           0.8546  0.00426
+bỏ stop words, giữ phủ định           24008.0  0.00014           0.8548  0.00367
+Số từ phủ định được giữ lại: 40
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Naive Bayes 5-fold:</strong> giữ nguyên 0.8416; bỏ stop words 0.8546; bỏ stop words nhưng giữ phủ định 0.8548.</p></li>
+<li><p><strong>Bỏ stop words</strong> tăng khoảng 1.3 điểm (độ lệch chuẩn khoảng 0.004) nên cải thiện là thật với Naive Bayes.</p></li>
+<li><p><strong>Giữ từ phủ định</strong> không cải thiện thêm (0.8548 so với 0.8546, nhỏ hơn độ lệch chuẩn); một giải thích khả dĩ là mô hình túi từ không bắt được đảo nghĩa như “not good” (chưa kiểm chứng).</p></li>
+<li><p><strong>Vocab</strong> gần như không đổi (24.131 → 23.988); <strong>MI trung bình</strong> rất nhỏ và gần như không đổi (0.00015 → 0.00014), nên không dùng được để kết luận.</p></li>
+<li><p><strong>Thảo luận:</strong> bỏ stop words không phải lúc nào cũng tốt; ở đây có lợi cho Naive Bayes nhưng kết quả có thể khác với mô hình khác.</p></li>
+</ul>
+</section>
+<section id="stemming-va-lemmatization">
+<h2>5. Stemming và Lemmatization<a class="headerlink" href="#stemming-va-lemmatization" title="Link to this heading">#</a></h2>
+<p>Porter, Snowball, WordNet Lemmatizer. <strong>Collision rate</strong> = tỉ lệ từ khác nhau bị gộp = <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">−</span> <span class="pre">(số</span> <span class="pre">dạng</span> <span class="pre">gốc</span> <span class="pre">khác</span> <span class="pre">nhau)/(số</span> <span class="pre">từ</span> <span class="pre">khác</span> <span class="pre">nhau)</span></code>.
+Mỗi từ khác nhau chỉ xử lý một lần (từ điển ánh xạ) cho nhanh. Đánh giá: Logistic Regression + TF-IDF, 5-fold CV.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">nltk.stem</span><span class="w"> </span><span class="kn">import</span> <span class="n">PorterStemmer</span><span class="p">,</span> <span class="n">SnowballStemmer</span><span class="p">,</span> <span class="n">WordNetLemmatizer</span>
+<span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">w</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">sub</span><span class="o">.</span><span class="n">clean</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()})</span>
+<span class="n">ps</span><span class="p">,</span> <span class="n">sb</span><span class="p">,</span> <span class="n">wl</span> <span class="o">=</span> <span class="n">PorterStemmer</span><span class="p">(),</span> <span class="n">SnowballStemmer</span><span class="p">(</span><span class="s2">"english"</span><span class="p">),</span> <span class="n">WordNetLemmatizer</span><span class="p">()</span>
+<span class="n">maps</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"không xử lý"</span><span class="p">:</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">vocab</span><span class="p">},</span> <span class="s2">"Porter"</span><span class="p">:</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">ps</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">vocab</span><span class="p">},</span>
+        <span class="s2">"Snowball"</span><span class="p">:</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">sb</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">vocab</span><span class="p">},</span> <span class="s2">"WordNet lemma"</span><span class="p">:</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">wl</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">vocab</span><span class="p">}}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">mp</span> <span class="ow">in</span> <span class="n">maps</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">clean</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">mp</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">make_pipeline</span><span class="p">(</span><span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">)),</span> <span class="n">txt</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv5</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"số dạng khác nhau"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">values</span><span class="p">())),</span> <span class="s2">"collision rate"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">),</span>
+                  <span class="s2">"LR acc (5-fold)"</span><span class="p">:</span> <span class="n">acc</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"std"</span><span class="p">:</span> <span class="n">acc</span><span class="o">.</span><span class="n">std</span><span class="p">()}</span>
+<span class="n">stemming_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Từ vựng gốc: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">stemming_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">ex</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">vocab</span> <span class="k">if</span> <span class="n">maps</span><span class="p">[</span><span class="s2">"Porter"</span><span class="p">][</span><span class="n">w</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"univers"</span><span class="p">][:</span><span class="mi">6</span><span class="p">];</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"Ví dụ Porter gộp về 'univers':"</span><span class="p">,</span> <span class="n">ex</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Từ vựng gốc: 77,433
+                số dạng khác nhau  collision rate  LR acc (5-fold)     std
+không xử lý              77433.0          0.0000           0.8853  0.0025
+Porter                   55281.0          0.2861           0.8838  0.0023
+Snowball                 45056.0          0.4181           0.8841  0.0020
+WordNet lemma            70445.0          0.0902           0.8840  0.0021
+Ví dụ Porter gộp về 'univers': ['universal', 'universality', 'universally', 'universe', 'universes', 'universities']
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Collision rate:</strong> Porter 28.6%, Snowball 41.8%, WordNet 9.0%; stemmer gộp mạnh hơn lemmatizer.</p></li>
+<li><p><strong>Logistic Regression 5-fold:</strong> không xử lý 0.8853; Porter 0.8838; Snowball 0.8841; WordNet 0.8840.</p></li>
+<li><p><strong>Kết luận:</strong> chênh lệch giữa các cách chỉ khoảng 0.0015, nhỏ hơn độ lệch chuẩn (khoảng 0.002), nên không có khác biệt đáng kể; không xử lý còn nhỉnh nhất.</p></li>
+<li><p><strong>Giải thích khả dĩ:</strong> với 20.000 review mô hình đã thấy đủ dạng từ nên gộp từ không giúp thêm, trong khi gộp quá mạnh có thể làm mất thông tin (ví dụ Porter gộp universal, universe, universities về “univers”).</p></li>
+</ul>
+</section>
+<section id="vector-hoa-va-phan-tich-khong-gian-dac-trung">
+<h2>6. Vector hóa và phân tích không gian đặc trưng<a class="headerlink" href="#vector-hoa-va-phan-tich-khong-gian-dac-trung" title="Link to this heading">#</a></h2>
+<p>BoW, TF-IDF (n-gram <code class="docutils literal notranslate"><span class="pre">(1,1)</span></code>, <code class="docutils literal notranslate"><span class="pre">(1,2)</span></code>, <code class="docutils literal notranslate"><span class="pre">(1,3)</span></code>, <code class="docutils literal notranslate"><span class="pre">min_df=5</span></code>), Word2Vec (gensim, huấn luyện trên chính corpus, vector review = trung bình vector từ, 100 chiều).
+Báo: số chiều, <strong>sparsity</strong>, cosine trung bình <em>trong lớp</em> và <em>giữa các lớp</em>, <strong>silhouette</strong> theo nhãn thật (cosine), t-SNE 2D.
+Dùng 10.000 review để vector hóa và mẫu 2.000 để tính cosine/silhouette/t-SNE.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gensim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Word2Vec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosine_similarity</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">silhouette_score</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">TruncatedSVD</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.manifold</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSNE</span>
+
+<span class="n">vs</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label"</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">w2v</span> <span class="o">=</span> <span class="n">Word2Vec</span><span class="p">([</span><span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">sub</span><span class="o">.</span><span class="n">clean</span><span class="p">],</span> <span class="n">vector_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">min_count</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">doc_vec</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="n">w2v</span><span class="o">.</span><span class="n">wv</span><span class="p">[</span><span class="n">w</span><span class="p">]</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()</span> <span class="k">if</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">w2v</span><span class="o">.</span><span class="n">wv</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">v</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+
+<span class="n">reps</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"BoW"</span><span class="p">:</span> <span class="n">CountVectorizer</span><span class="p">(</span><span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">clean</span><span class="p">)}</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">reps</span><span class="p">[</span><span class="sa">f</span><span class="s2">"TF-IDF (1,</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">clean</span><span class="p">)</span>
+<span class="n">reps</span><span class="p">[</span><span class="s2">"Word2Vec (mean)"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">clean</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">doc_vec</span><span class="p">))</span>
+
+<span class="n">idx</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label"</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">values</span>
+<span class="n">ys</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">X</span> <span class="ow">in</span> <span class="n">reps</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">sparse</span> <span class="o">=</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+    <span class="n">Xs</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">(</span><span class="n">Xs</span><span class="p">);</span> <span class="n">same</span> <span class="o">=</span> <span class="n">ys</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">==</span> <span class="n">ys</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:];</span> <span class="n">off</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"số chiều"</span><span class="p">:</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"sparsity"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">X</span><span class="o">.</span><span class="n">nnz</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="k">if</span> <span class="n">sparse</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
+                  <span class="s2">"cos trong lớp"</span><span class="p">:</span> <span class="n">S</span><span class="p">[</span><span class="n">same</span> <span class="o">&amp;</span> <span class="n">off</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"cos giữa lớp"</span><span class="p">:</span> <span class="n">S</span><span class="p">[</span><span class="o">~</span><span class="n">same</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                  <span class="s2">"silhouette"</span><span class="p">:</span> <span class="n">silhouette_score</span><span class="p">(</span><span class="n">Xs</span><span class="p">,</span> <span class="n">ys</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)}</span>
+<span class="n">vectorization_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">vectorization_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">[</span><span class="s2">"BoW"</span><span class="p">,</span> <span class="s2">"TF-IDF (1,2)"</span><span class="p">,</span> <span class="s2">"Word2Vec (mean)"</span><span class="p">]):</span>
+    <span class="n">Xs</span> <span class="o">=</span> <span class="n">reps</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="n">idx</span><span class="p">]</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">TruncatedSVD</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">Xs</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">Xs</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span> <span class="k">else</span> <span class="n">Xs</span>
+    <span class="n">E</span> <span class="o">=</span> <span class="n">TSNE</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="s2">"pca"</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">perplexity</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">E</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">E</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">c</span><span class="o">=</span><span class="n">ys</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"coolwarm"</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">.6</span><span class="p">);</span> <span class="n">a</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"t-SNE: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>                 số chiều  sparsity  cos trong lớp  cos giữa lớp  silhouette
+BoW               16815.0    0.9923         0.5267        0.5228      0.0083
+TF-IDF (1,1)      16815.0    0.9923         0.1241        0.1214      0.0030
+TF-IDF (1,2)      71292.0    0.9965         0.0618        0.0602      0.0017
+TF-IDF (1,3)     103036.0    0.9972         0.0509        0.0495      0.0014
+Word2Vec (mean)     100.0    0.0000         0.8565        0.8518      0.0312
+</pre></div>
+</div>
+<img alt="_images/acb00d97ca5e134452d9d432bbc99ce47aca9c5959c097744bd005fc44496e00.png" src="_images/acb00d97ca5e134452d9d432bbc99ce47aca9c5959c097744bd005fc44496e00.png" />
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Số chiều và sparsity:</strong> BoW và TF-IDF (1,1) có 16.815 chiều; (1,2) có 71.292; (1,3) có 103.036; sparsity 99.2% đến 99.7%; Word2Vec 100 chiều, không thưa.</p></li>
+<li><p><strong>Cosine:</strong> trong lớp xấp xỉ giữa lớp ở mọi cách (ví dụ BoW 0.527 so với 0.523; Word2Vec 0.857 so với 0.852), nên hai lớp chồng lên nhau trong không gian vector.</p></li>
+<li><p><strong>Silhouette</strong> rất gần 0 (0.001 đến 0.031; Word2Vec cao nhất 0.031) nên các lớp cảm xúc không tách thành cụm rõ khi không dùng nhãn.</p></li>
+<li><p><strong>Thêm n-gram</strong> làm tăng số chiều và sparsity nhưng không cải thiện silhouette.</p></li>
+<li><p><strong>Word2Vec</strong> có cosine rất cao giữa mọi cặp review, có thể vì vector trung bình bị các từ phổ biến chi phối (chưa kiểm chứng).</p></li>
+<li><p><strong>Giải thích:</strong> cảm xúc là tín hiệu tinh tế, trong khi cấu trúc chính của dữ liệu là chủ đề phim; bộ phân loại có giám sát vẫn đạt khoảng 88% vì tìm được ranh giới mà phân cụm không giám sát không thấy.</p></li>
+</ul>
+</section>
+<section id="nang-cao-sentence-embeddings">
+<h2>7. [Nâng cao] Sentence embeddings<a class="headerlink" href="#nang-cao-sentence-embeddings" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">all-MiniLM-L6-v2</span></code> (pretrained, 384 chiều, cắt tối đa 128 token) so với TF-IDF (1,2) trên cùng 6.000 review.</p>
+<ul class="simple">
+<li><p><strong>K-Means (k=2)</strong>: silhouette (cosine) và độ chính xác cụm so với nhãn thật (lấy cách gán nhãn cụm tốt nhất). TF-IDF được giảm xuống 100 chiều bằng SVD cho công bằng.</p></li>
+<li><p><strong>Linear SVM</strong>: chia 80/20 phân tầng, TF-IDF chỉ fit trên train.</p></li>
+<li><p><strong>Đối chứng</strong>: MiniLM chỉ đọc 128 token đầu trong khi review trung vị dài 175 từ, nên thêm dòng TF-IDF cũng chỉ đọc 100 từ đầu để so sánh công bằng.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearSVC</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">s6</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"label"</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">3000</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">raw6</span> <span class="o">=</span> <span class="n">apply_steps</span><span class="p">(</span><span class="n">s6</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>          <span class="c1"># bỏ HTML, giữ chữ hoa và dấu câu cho transformer</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"sentence-transformers/all-MiniLM-L6-v2"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">);</span> <span class="n">st</span><span class="o">.</span><span class="n">max_seq_length</span> <span class="o">=</span> <span class="mi">128</span>
+<span class="n">emb</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">raw6</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">show_progress_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">tf</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">Xtf</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">s6</span><span class="o">.</span><span class="n">clean</span><span class="p">)</span>            <span class="c1"># chỉ để phân cụm (không giám sát, không dùng nhãn)</span>
+<span class="n">y6</span> <span class="o">=</span> <span class="n">s6</span><span class="o">.</span><span class="n">label</span><span class="o">.</span><span class="n">values</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cluster_acc</span><span class="p">(</span><span class="n">X</span><span class="p">):</span>
+    <span class="n">lab</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fit_predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">((</span><span class="n">lab</span> <span class="o">==</span> <span class="n">y6</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="p">(</span><span class="n">lab</span> <span class="o">!=</span> <span class="n">y6</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="n">silhouette_score</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">lab</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span>
+
+<span class="n">Xtf_svd</span> <span class="o">=</span> <span class="n">TruncatedSVD</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">Xtf</span><span class="p">)</span>
+<span class="n">ca_e</span><span class="p">,</span> <span class="n">sil_e</span> <span class="o">=</span> <span class="n">cluster_acc</span><span class="p">(</span><span class="n">emb</span><span class="p">);</span> <span class="n">ca_t</span><span class="p">,</span> <span class="n">sil_t</span> <span class="o">=</span> <span class="n">cluster_acc</span><span class="p">(</span><span class="n">Xtf_svd</span><span class="p">)</span>
+
+<span class="n">tri</span><span class="p">,</span> <span class="n">tei</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y6</span><span class="p">)),</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">.2</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y6</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">tf2</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">s6</span><span class="o">.</span><span class="n">clean</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tri</span><span class="p">])</span>
+<span class="n">svm_tf</span> <span class="o">=</span> <span class="n">LinearSVC</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">tf2</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">s6</span><span class="o">.</span><span class="n">clean</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tri</span><span class="p">]),</span> <span class="n">y6</span><span class="p">[</span><span class="n">tri</span><span class="p">])</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">tf2</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">s6</span><span class="o">.</span><span class="n">clean</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tei</span><span class="p">]),</span> <span class="n">y6</span><span class="p">[</span><span class="n">tei</span><span class="p">])</span>
+<span class="n">svm_em</span> <span class="o">=</span> <span class="n">LinearSVC</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">emb</span><span class="p">[</span><span class="n">tri</span><span class="p">],</span> <span class="n">y6</span><span class="p">[</span><span class="n">tri</span><span class="p">])</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">emb</span><span class="p">[</span><span class="n">tei</span><span class="p">],</span> <span class="n">y6</span><span class="p">[</span><span class="n">tei</span><span class="p">])</span>
+<span class="c1"># đối chứng công bằng: MiniLM chỉ thấy 128 token đầu, nên cho TF-IDF cũng chỉ thấy 100 từ đầu</span>
+<span class="n">trunc</span> <span class="o">=</span> <span class="n">s6</span><span class="o">.</span><span class="n">clean</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()[:</span><span class="mi">100</span><span class="p">]))</span>
+<span class="n">tf3</span> <span class="o">=</span> <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">trunc</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tri</span><span class="p">])</span>
+<span class="n">svm_tf100</span> <span class="o">=</span> <span class="n">LinearSVC</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">tf3</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">trunc</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tri</span><span class="p">]),</span> <span class="n">y6</span><span class="p">[</span><span class="n">tri</span><span class="p">])</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">tf3</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">trunc</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tei</span><span class="p">]),</span> <span class="n">y6</span><span class="p">[</span><span class="n">tei</span><span class="p">])</span>
+<span class="n">embedding_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"K-Means acc"</span><span class="p">:</span> <span class="p">[</span><span class="n">ca_t</span><span class="p">,</span> <span class="n">ca_e</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="s2">"silhouette (cos, theo cụm)"</span><span class="p">:</span> <span class="p">[</span><span class="n">sil_t</span><span class="p">,</span> <span class="n">sil_e</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="s2">"Linear SVM acc"</span><span class="p">:</span> <span class="p">[</span><span class="n">svm_tf</span><span class="p">,</span> <span class="n">svm_em</span><span class="p">,</span> <span class="n">svm_tf100</span><span class="p">]},</span>
+                                 <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"TF-IDF (1,2), toàn văn"</span><span class="p">,</span> <span class="s2">"MiniLM embedding (128 token)"</span><span class="p">,</span> <span class="s2">"TF-IDF (1,2), 100 từ đầu"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">embedding_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Loading weights:   0%|          | 0/103 [00:00&lt;?, ?it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Loading weights: 100%|██████████| 103/103 [00:00&lt;00:00, 5869.59it/s]
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>                              K-Means acc  silhouette (cos, theo cụm)  Linear SVM acc
+TF-IDF (1,2), toàn văn             0.5337                      0.0168          0.8858
+MiniLM embedding (128 token)       0.5845                      0.0574          0.7958
+TF-IDF (1,2), 100 từ đầu              NaN                         NaN          0.8125
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Linear SVM:</strong> TF-IDF toàn văn 0.8858, MiniLM 0.7958.</p></li>
+<li><p><strong>K-Means (k=2):</strong> TF-IDF 0.5337 và MiniLM 0.5845, cả hai gần mức ngẫu nhiên; silhouette 0.0168 và 0.0574, MiniLM nhỉnh hơn nhưng đều thấp.</p></li>
+<li><p><strong>Đối chứng công bằng:</strong> MiniLM chỉ đọc 128 token đầu, nên TF-IDF cũng chỉ đọc 100 từ đầu thì đạt 0.8125, gần với MiniLM (0.7958). Phần lớn khoảng cách ban đầu là do việc cắt văn bản, không phải do chất lượng biểu diễn.</p></li>
+<li><p><strong>Kết luận:</strong> biểu diễn ngữ nghĩa không vượt TF-IDF trong bài toán này; embedding học theo ngữ nghĩa chung, chưa tinh chỉnh cho cảm xúc.</p></li>
+<li><p><strong>Hạn chế:</strong> chỉ một lần chia 80/20, một seed, chỉ dùng 6.000 review.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="03_temporal.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Time Series – EDA, Feature, Anomaly, Forecasting, Granger</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="report.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Báo cáo so sánh và thảo luận</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-eda">1. Text EDA</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-chuan-hoa">2. Pipeline chuẩn hóa</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tokenization">3. Tokenization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stop-words">4. Stop words</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stemming-va-lemmatization">5. Stemming và Lemmatization</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#vector-hoa-va-phan-tich-khong-gian-dac-trung">6. Vector hóa và phân tích không gian đặc trưng</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#nang-cao-sentence-embeddings">7. [Nâng cao] Sentence embeddings</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Trần Minh Tiến - 24127130
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

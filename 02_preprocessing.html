@@ -1,0 +1,770 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Time Series – Tiền xử lý &#8212; Data Preprocessing Project</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '02_preprocessing';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Time Series – EDA, Feature, Anomaly, Forecasting, Granger" href="03_temporal.html" />
+    <link rel="prev" title="Giới thiệu" href="index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Preprocessing Project</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Giới thiệu
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Time Series – Tiền xử lý</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_temporal.html">Time Series – EDA, Feature, Anomaly, Forecasting, Granger</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_text.html">Text – IMDB 50K Movie Reviews</a></li>
+<li class="toctree-l1"><a class="reference internal" href="report.html">Báo cáo so sánh và thảo luận</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/02_preprocessing.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Time Series – Tiền xử lý</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gap-imputation">1. Gap imputation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kiem-dinh-tinh-dung-stationarity">2. Kiểm định tính dừng (stationarity)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phan-ra-chuoi-decomposition">3. Phân rã chuỗi (decomposition)</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="time-series-tien-xu-ly">
+<h1>Time Series – Tiền xử lý<a class="headerlink" href="#time-series-tien-xu-ly" title="Link to this heading">#</a></h1>
+<p>Dữ liệu: giá đóng cửa hằng ngày của BTC, ETH, SPY, GLD, AAPL, NVDA (2018-2025).</p>
+<p><strong>Hai chuỗi chính trong chương này</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">BTC-USD</span></code>: giao dịch 7 ngày/tuần, không có ngày nghỉ → chuỗi đều, dùng để làm imputation và STL.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SPY</span></code>: chỉ giao dịch ngày làm việc → dùng làm ví dụ so sánh về tính dừng.</p></li>
+</ul>
+<blockquote>
+<div><p>Lưu ý: cuối tuần/ngày lễ của chứng khoán là <em>ngày không giao dịch</em>, <strong>không phải</strong> dữ liệu thiếu. Ta bỏ chúng (<code class="docutils literal notranslate"><span class="pre">dropna</span></code>) thay vì nội suy.</p>
+</div></blockquote>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span><span class="p">;</span> <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="o">,</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.stattools</span><span class="w"> </span><span class="kn">import</span> <span class="n">adfuller</span><span class="p">,</span> <span class="n">kpss</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.stats.diagnostic</span><span class="w"> </span><span class="kn">import</span> <span class="n">acorr_ljungbox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span><span class="p">,</span> <span class="n">seasonal_decompose</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arch.unitroot</span><span class="w"> </span><span class="kn">import</span> <span class="n">PhillipsPerron</span>
+
+<span class="n">RAW</span><span class="p">,</span> <span class="n">PROC</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../data/raw"</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../data/processed"</span><span class="p">)</span>
+<span class="n">RAW</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">PROC</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">TICKERS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"BTC-USD"</span><span class="p">,</span> <span class="s2">"ETH-USD"</span><span class="p">,</span> <span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">,</span> <span class="s2">"AAPL"</span><span class="p">,</span> <span class="s2">"NVDA"</span><span class="p">]</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"prices.parquet"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span><span class="n">TICKERS</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2018-01-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2025-12-31"</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">d</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">to_parquet</span><span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"prices.parquet"</span><span class="p">);</span> <span class="n">d</span><span class="p">[</span><span class="s2">"Volume"</span><span class="p">]</span><span class="o">.</span><span class="n">to_parquet</span><span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"volume.parquet"</span><span class="p">)</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"prices.parquet"</span><span class="p">)</span>
+<span class="n">volume</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"volume.parquet"</span><span class="p">)</span>
+<span class="n">btc</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"BTC-USD"</span><span class="p">]</span>
+<span class="n">spy</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"BTC:"</span><span class="p">,</span> <span class="n">btc</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">"NaN:"</span><span class="p">,</span> <span class="n">btc</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"| SPY:"</span><span class="p">,</span> <span class="n">spy</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Số ngày lịch:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">),</span> <span class="s2">"- SPY chỉ có"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">spy</span><span class="p">),</span> <span class="s2">"ngày giao dịch"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>BTC: (2921,) NaN: 0 | SPY: (2010,)
+Số ngày lịch: 2921 - SPY chỉ có 2010 ngày giao dịch
+</pre></div>
+</div>
+</div>
+</div>
+<section id="gap-imputation">
+<h2>1. Gap imputation<a class="headerlink" href="#gap-imputation" title="Link to this heading">#</a></h2>
+<p><strong>Ý tưởng.</strong> Muốn biết phương pháp điền khuyết nào tốt, ta phải có <em>đáp án</em>. Vì vậy ta lấy chuỗi BTC đầy đủ, <strong>xóa ngẫu nhiên 5% điểm (MCAR)</strong>, điền lại bằng nhiều cách, rồi so với giá trị thật.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Phương pháp</p></th>
+<th class="head"><p>Ý nghĩa</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>forward fill</p></td>
+<td><p>lấy giá trị hôm trước</p></td>
+</tr>
+<tr class="row-odd"><td><p>linear</p></td>
+<td><p>nối thẳng hai đầu khoảng trống</p></td>
+</tr>
+<tr class="row-even"><td><p>polynomial bậc 2, 3</p></td>
+<td><p>khớp đa thức toàn cục</p></td>
+</tr>
+<tr class="row-odd"><td><p>cubic spline</p></td>
+<td><p>các đoạn bậc 3 nối trơn</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Thước đo: <strong>MAE</strong>, <strong>RMSE</strong> trên các điểm bị xóa. Thêm <strong>Ljung-Box</strong> trên residual: nếu residual còn tự tương quan thì phương pháp bỏ sót cấu trúc.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">local_poly</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">deg</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Đa thức bậc `deg` khớp trên k điểm đã biết mỗi bên khoảng trống.</span>
+<span class="sd">    (pandas 'polynomial' thực ra là spline nên không dùng.)"""</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">known</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">x</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">isna</span><span class="p">()]:</span>
+        <span class="n">nb</span> <span class="o">=</span> <span class="n">known</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">-</span> <span class="n">k</span><span class="p">):</span> <span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">+</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyval</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">nb</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">nb</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">deg</span><span class="p">),</span> <span class="n">i</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">btc</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>                      <span class="c1"># chỉ số nguyên cho interpolate</span>
+<span class="n">mask_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.05</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)),</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">s_gap</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">copy</span><span class="p">();</span> <span class="n">s_gap</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">mask_idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Đã xóa </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mask_idx</span><span class="p">)</span><span class="si">}</span><span class="s2"> điểm (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">mask_idx</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+<span class="n">methods</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"ffill"</span><span class="p">:</span> <span class="n">s_gap</span><span class="o">.</span><span class="n">ffill</span><span class="p">(),</span>
+    <span class="s2">"linear"</span><span class="p">:</span> <span class="n">s_gap</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="s2">"linear"</span><span class="p">),</span>
+    <span class="s2">"poly2"</span><span class="p">:</span> <span class="n">local_poly</span><span class="p">(</span><span class="n">s_gap</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="s2">"poly3"</span><span class="p">:</span> <span class="n">local_poly</span><span class="p">(</span><span class="n">s_gap</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+    <span class="s2">"cubic_spline"</span><span class="p">:</span> <span class="n">s_gap</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="s2">"cubic"</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">filled</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">err</span> <span class="o">=</span> <span class="p">(</span><span class="n">filled</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">mask_idx</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">mask_idx</span><span class="p">])</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">lb</span> <span class="o">=</span> <span class="n">acorr_ljungbox</span><span class="p">(</span><span class="n">err</span><span class="p">,</span> <span class="n">lags</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">],</span> <span class="n">return_df</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"lb_pvalue"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"MAE"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">err</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"RMSE"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">err</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="s2">"LjungBox_p(lag10)"</span><span class="p">:</span> <span class="n">lb</span><span class="p">}</span>
+<span class="n">imputation_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"RMSE"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">imputation_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Đã xóa 146 điểm (5.0%)
+                  MAE      RMSE  LjungBox_p(lag10)
+linear        670.451  1062.881              0.142
+cubic_spline  729.918  1158.353              0.578
+ffill         923.982  1506.819              0.282
+poly3         979.053  1525.292              0.012
+poly2         982.009  1532.143              0.013
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong> Linear có MAE 670 và RMSE 1063, thấp nhất trong 5 phương pháp. Ljung-Box p = 0.142 &gt; 0.05 nên phần dư là nhiễu trắng, không còn cấu trúc chưa được mô hình bắt; ngược lại poly có p ≈ 0.01 nên còn bỏ sót quy luật. Linear thắng vì giá BTC giống bước đi ngẫu nhiên và khoảng trống ngắn. Hạn chế: điểm bị xóa phân bố ngẫu nhiên, chưa thử xóa đoạn dài.</p>
+</section>
+<section id="kiem-dinh-tinh-dung-stationarity">
+<h2>2. Kiểm định tính dừng (stationarity)<a class="headerlink" href="#kiem-dinh-tinh-dung-stationarity" title="Link to this heading">#</a></h2>
+<p>Ba kiểm định, <strong>giả thuyết khác nhau</strong> nên phải đọc cẩn thận:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Test</p></th>
+<th class="head"><p>H0</p></th>
+<th class="head"><p>Muốn thấy để kết luận <em>dừng</em></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ADF</p></td>
+<td><p>có nghiệm đơn vị (không dừng)</p></td>
+<td><p>p &lt; 0.05</p></td>
+</tr>
+<tr class="row-odd"><td><p>PP</p></td>
+<td><p>có nghiệm đơn vị (không dừng)</p></td>
+<td><p>p &lt; 0.05</p></td>
+</tr>
+<tr class="row-even"><td><p>KPSS</p></td>
+<td><p>chuỗi dừng</p></td>
+<td><p>p &gt; 0.05</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Quy trình: giá thô → log → sai phân bậc 1 của log (= log return) → Box-Cox + sai phân, kiểm định lại sau mỗi bước.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">stationarity</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"series"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+            <span class="s2">"ADF_p"</span><span class="p">:</span> <span class="n">adfuller</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">autolag</span><span class="o">=</span><span class="s2">"AIC"</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"PP_p"</span><span class="p">:</span> <span class="n">PhillipsPerron</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span><span class="p">,</span>
+            <span class="s2">"KPSS_p"</span><span class="p">:</span> <span class="n">kpss</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">regression</span><span class="o">=</span><span class="s2">"c"</span><span class="p">,</span> <span class="n">nlags</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">verdict</span><span class="p">(</span><span class="n">r</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s2">"DỪNG"</span> <span class="k">if</span> <span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"ADF_p"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">.05</span> <span class="ow">and</span> <span class="n">r</span><span class="p">[</span><span class="s2">"PP_p"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">.05</span> <span class="ow">and</span> <span class="n">r</span><span class="p">[</span><span class="s2">"KPSS_p"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">.05</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"không dừng/mâu thuẫn"</span>
+
+<span class="n">bc</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">boxcox</span><span class="p">(</span><span class="n">btc</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<span class="n">variants</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"BTC giá thô"</span><span class="p">:</span> <span class="n">btc</span><span class="p">,</span>
+    <span class="s2">"BTC log giá"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">btc</span><span class="p">),</span>
+    <span class="s2">"BTC diff1 giá"</span><span class="p">:</span> <span class="n">btc</span><span class="o">.</span><span class="n">diff</span><span class="p">(),</span>
+    <span class="s2">"BTC log return (diff1 của log)"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">btc</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(),</span>
+    <span class="sa">f</span><span class="s2">"BTC Box-Cox (lambda=</span><span class="si">{</span><span class="n">lam</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) + diff1"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">bc</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(),</span>
+    <span class="s2">"SPY giá thô"</span><span class="p">:</span> <span class="n">spy</span><span class="p">,</span>
+    <span class="s2">"SPY log return"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">spy</span><span class="p">)</span><span class="o">.</span><span class="n">diff</span><span class="p">(),</span>
+<span class="p">}</span>
+<span class="n">stationarity_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">stationarity</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">variants</span><span class="o">.</span><span class="n">items</span><span class="p">()])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"series"</span><span class="p">)</span>
+<span class="n">stationarity_results</span><span class="p">[</span><span class="s2">"kết luận"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stationarity_results</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">verdict</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stationarity_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+</pre></div>
+</div>
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>                                    ADF_p    PP_p  KPSS_p              kết luận
+series                                                                         
+BTC giá thô                        0.8306  0.8630    0.01  không dừng/mâu thuẫn
+BTC log giá                        0.8786  0.8623    0.01  không dừng/mâu thuẫn
+BTC diff1 giá                      0.0000  0.0000    0.10                  DỪNG
+BTC log return (diff1 của log)     0.0000  0.0000    0.10                  DỪNG
+BTC Box-Cox (lambda=0.09) + diff1  0.0000  0.0000    0.10                  DỪNG
+SPY giá thô                        0.9899  0.9926    0.01  không dừng/mâu thuẫn
+SPY log return                     0.0000  0.0000    0.10                  DỪNG
+</pre></div>
+</div>
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is smaller than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+C:\Users\ADMIN\AppData\Local\Temp\ipykernel_25892\121066088.py:6: InterpolationWarning: The test statistic is outside of the range of p-values available in the look-up table. The actual p-value is greater than the p-value returned.
+  "KPSS_p": kpss(x, regression="c", nlags="auto")[1]}
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong> Dựa vào ADF_p &gt; 0.05, PP_p &gt; 0.05 và KPSS_p &lt; 0.05 ta có thể nói giá BTC đại diện cho thị trường crypto là chuỗi không dừng, giá trung bình biến động theo xu hướng. Tuy nhiên, BTC log return, BTC Box-Cox + sai phân lại cho thấy mức biến động giá của BTC là chuỗi dừng, luôn quanh quẩn mức cố định. Tương tự, SPY log return cũng cho thấy mức biến động giá của thị trường chứng khoán Mỹ là chuỗi dừng, dao động quanh mức cố định.</p>
+<p>Vì vậy, các bước sau ta sẽ làm việc trên return, không phải trên giá</p>
+</section>
+<section id="phan-ra-chuoi-decomposition">
+<h2>3. Phân rã chuỗi (decomposition)<a class="headerlink" href="#phan-ra-chuoi-decomposition" title="Link to this heading">#</a></h2>
+<p>Mô hình: <strong>additive</strong> <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">T</span> <span class="pre">+</span> <span class="pre">S</span> <span class="pre">+</span> <span class="pre">R</span></code> (mùa vụ biên độ cố định), <strong>multiplicative</strong> <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">T</span> <span class="pre">×</span> <span class="pre">S</span> <span class="pre">×</span> <span class="pre">R</span></code> (biên độ tỉ lệ với mức giá), <strong>STL</strong> (dùng LOESS, bền với outlier).</p>
+<p>Chất lượng phân rã: <code class="docutils literal notranslate"><span class="pre">residual</span> <span class="pre">variance</span> <span class="pre">ratio</span> <span class="pre">=</span> <span class="pre">Var(R)</span> <span class="pre">/</span> <span class="pre">Var(y)</span></code> — càng nhỏ thì T+S giải thích càng nhiều.</p>
+<blockquote>
+<div><p>Crypto giao dịch cả tuần nên chu kỳ <code class="docutils literal notranslate"><span class="pre">period=7</span></code> có nghĩa. Giá thô gần như không có mùa vụ, nên ta kiểm chứng thêm trên <strong>volume</strong>, nơi mùa vụ tuần thường rõ hơn.</p>
+</div></blockquote>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">rvr</span><span class="p">(</span><span class="n">resid</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>                       <span class="c1"># residual variance ratio</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanvar</span><span class="p">(</span><span class="n">resid</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">nanvar</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mul_resid</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>                     <span class="c1"># residual nhân -&gt; đưa về đơn vị gốc để so sánh công bằng</span>
+    <span class="k">return</span> <span class="n">y</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">trend</span> <span class="o">*</span> <span class="n">d</span><span class="o">.</span><span class="n">seasonal</span>
+
+<span class="n">eth_vol</span> <span class="o">=</span> <span class="n">volume</span><span class="p">[</span><span class="s2">"ETH-USD"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"BTC giá"</span><span class="p">:</span> <span class="n">btc</span><span class="p">,</span> <span class="s2">"ETH volume"</span><span class="p">:</span> <span class="n">eth_vol</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">add</span> <span class="o">=</span> <span class="n">seasonal_decompose</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"additive"</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+    <span class="n">mul</span> <span class="o">=</span> <span class="n">seasonal_decompose</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"multiplicative"</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+    <span class="n">stl</span> <span class="o">=</span> <span class="n">STL</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> | additive"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rvr</span><span class="p">(</span><span class="n">add</span><span class="o">.</span><span class="n">resid</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> | multiplicative"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rvr</span><span class="p">(</span><span class="n">mul_resid</span><span class="p">(</span><span class="n">mul</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">y</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> | STL"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rvr</span><span class="p">(</span><span class="n">stl</span><span class="o">.</span><span class="n">resid</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">decomp_results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"resid_var_ratio"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">decomp_results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+
+<span class="c1"># thành phần dùng cho các bước sau</span>
+<span class="n">stl_btc</span> <span class="o">=</span> <span class="n">STL</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">btc</span><span class="p">),</span> <span class="n">period</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">components</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"deseasonalized"</span><span class="p">:</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">trend</span> <span class="o">+</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">resid</span><span class="p">,</span>
+                           <span class="s2">"detrended"</span><span class="p">:</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">seasonal</span> <span class="o">+</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">resid</span><span class="p">,</span>
+                           <span class="s2">"trend"</span><span class="p">:</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">trend</span><span class="p">,</span> <span class="s2">"seasonal"</span><span class="p">:</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">seasonal</span><span class="p">,</span> <span class="s2">"resid"</span><span class="p">:</span> <span class="n">stl_btc</span><span class="o">.</span><span class="n">resid</span><span class="p">})</span>
+<span class="n">components</span><span class="o">.</span><span class="n">to_parquet</span><span class="p">(</span><span class="n">PROC</span> <span class="o">/</span> <span class="s2">"btc_stl_components.parquet"</span><span class="p">)</span>
+<span class="n">stl_btc</span><span class="o">.</span><span class="n">plot</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>BTC giá | additive             0.0009
+BTC giá | multiplicative       0.0009
+BTC giá | STL                  0.0029
+ETH volume | additive          0.1274
+ETH volume | multiplicative    0.1129
+ETH volume | STL               0.1710
+</pre></div>
+</div>
+<img alt="_images/464a56733d5c3791ddc44ca3708666219fb20c00964e0d853e62b5b3579939e3.png" src="_images/464a56733d5c3791ddc44ca3708666219fb20c00964e0d853e62b5b3579939e3.png" />
+</div>
+</div>
+<p><strong>Nhận xét kết quả:</strong></p>
+<ul class="simple">
+<li><p><strong>Volume ETH:</strong> phần dư 11–17%, nên xu hướng và mùa vụ giải thích khoảng 83–89%.</p></li>
+<li><p><strong>Additive so với multiplicative:</strong> multiplicative nhỉnh hơn (0.113 so với 0.127), gợi ý biên độ mùa vụ tăng theo mức volume.</p></li>
+<li><p><strong>BTC giá:</strong> phần dư nhỏ (0.0009) nhưng do xu hướng chi phối, nên không kết luận được về mùa vụ.</p></li>
+<li><p><strong>STL:</strong> phần dư lớn hơn, có thể do <code class="docutils literal notranslate"><span class="pre">robust=True</span></code> (bền với outlier); dùng cho anomaly ở notebook 03.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Giới thiệu</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="03_temporal.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Time Series – EDA, Feature, Anomaly, Forecasting, Granger</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gap-imputation">1. Gap imputation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kiem-dinh-tinh-dung-stationarity">2. Kiểm định tính dừng (stationarity)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phan-ra-chuoi-decomposition">3. Phân rã chuỗi (decomposition)</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Trần Minh Tiến - 24127130
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

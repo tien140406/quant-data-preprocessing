@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Báo cáo so sánh và thảo luận &#8212; Data Preprocessing Project</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'report';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Text – IMDB 50K Movie Reviews" href="06_text.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Preprocessing Project</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Giới thiệu
+                </a>
+            </li>
+        </ul>
+        <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="02_preprocessing.html">Time Series – Tiền xử lý</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_temporal.html">Time Series – EDA, Feature, Anomaly, Forecasting, Granger</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_text.html">Text – IMDB 50K Movie Reviews</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Báo cáo so sánh và thảo luận</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/report.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Báo cáo so sánh và thảo luận</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tom-tat">0. Tóm tắt</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-series-20182025">1. Time Series (2018–2025)</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dien-khuyet">1.1 Điền khuyết</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tinh-dung">1.2 Tính dừng</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phan-ra">1.3 Phân rã</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#eda-va-dac-trung">1.4 EDA và đặc trưng</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#anomaly">1.5 Anomaly</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#du-bao-va-ro-ri-du-lieu">1.6 Dự báo và rò rỉ dữ liệu</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#granger">1.7 Granger</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-imdb-50k-cam-xuc-pos-neg">2. Text (IMDB 50K, cảm xúc pos/neg)</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#eda-va-chuan-hoa">2.1 EDA và chuẩn hóa</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tokenization">2.2 Tokenization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stop-words-stemming">2.3 Stop words, stemming</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vector-hoa">2.4 Vector hóa</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sentence-embeddings">2.5 Sentence embeddings</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#so-sanh-hai-phan-va-bai-hoc-chung">3. So sánh hai phần và bài học chung</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#han-che">4. Hạn chế</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="bao-cao-so-sanh-va-thao-luan">
+<h1>Báo cáo so sánh và thảo luận<a class="headerlink" href="#bao-cao-so-sanh-va-thao-luan" title="Link to this heading">#</a></h1>
+<section id="tom-tat">
+<h2>0. Tóm tắt<a class="headerlink" href="#tom-tat" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Time series (BTC, ETH, SPY, GLD, AAPL, NVDA):</strong> giá không dừng nhưng log return dừng; return gần như nhiễu trắng nên khó dự đoán hướng đi, nhưng độ lớn biến động (|return|) dự đoán được nhờ volatility clustering.</p></li>
+<li><p><strong>Text (IMDB 50K):</strong> chuẩn hóa giảm mạnh từ vựng; bỏ stop words giúp Naive Bayes khoảng 1.3 điểm; stemming/lemmatization không cải thiện; TF-IDF có giám sát đạt khoảng 88%, trong khi các lớp cảm xúc chồng lên nhau trong không gian không giám sát.</p></li>
+<li><p><strong>Ba bài học chung:</strong> (1) kỹ thuật đơn giản thường không thua kỹ thuật phức tạp; (2) mọi so sánh phải công bằng về điều kiện thí nghiệm; (3) phải kiểm tra rò rỉ dữ liệu và phân biệt ý nghĩa thống kê với ý nghĩa thực tế.</p></li>
+</ul>
+<p>Thiết lập chung: mọi thí nghiệm dùng seed cố định; các thí nghiệm có mô hình chỉ chạy một lần chia (hoặc một lần CV 5-fold), nên chênh lệch nhỏ hơn độ lệch chuẩn không được xem là khác biệt thật.</p>
+</section>
+<section id="time-series-20182025">
+<h2>1. Time Series (2018–2025)<a class="headerlink" href="#time-series-20182025" title="Link to this heading">#</a></h2>
+<section id="dien-khuyet">
+<h3>1.1 Điền khuyết<a class="headerlink" href="#dien-khuyet" title="Link to this heading">#</a></h3>
+<p>Xóa ngẫu nhiên 5% điểm của BTC (146 điểm) rồi điền lại và so với giá thật:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Phương pháp</p></th>
+<th class="head"><p>MAE</p></th>
+<th class="head"><p>RMSE</p></th>
+<th class="head"><p>Ljung-Box p</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>linear</p></td>
+<td><p>670</p></td>
+<td><p>1063</p></td>
+<td><p>0.14</p></td>
+</tr>
+<tr class="row-odd"><td><p>cubic spline</p></td>
+<td><p>730</p></td>
+<td><p>1158</p></td>
+<td><p>0.58</p></td>
+</tr>
+<tr class="row-even"><td><p>forward fill</p></td>
+<td><p>924</p></td>
+<td><p>1507</p></td>
+<td><p>0.28</p></td>
+</tr>
+<tr class="row-odd"><td><p>đa thức local bậc 3</p></td>
+<td><p>979</p></td>
+<td><p>1525</p></td>
+<td><p>0.012</p></td>
+</tr>
+<tr class="row-even"><td><p>đa thức local bậc 2</p></td>
+<td><p>982</p></td>
+<td><p>1532</p></td>
+<td><p>0.013</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nội suy tuyến tính cho sai số nhỏ nhất. Điều này phù hợp với việc giá BTC không dừng và gần với bước đi ngẫu nhiên, nên với khoảng trống ngắn thì nối thẳng hai đầu là đủ. Đa thức local có p ≈ 0.01 (&lt; 0.05), tức residual còn tự tương quan và bỏ sót cấu trúc. Cubic spline có p cao nhất nhưng sai số lớn hơn linear, cho thấy MAE/RMSE (độ lớn sai số) và Ljung-Box (cấu trúc còn lại) là hai tiêu chí độc lập. Hạn chế: chỉ xóa điểm lẻ (MCAR), một seed; khoảng trống dài liên tiếp chưa được thử.</p>
+</section>
+<section id="tinh-dung">
+<h3>1.2 Tính dừng<a class="headerlink" href="#tinh-dung" title="Link to this heading">#</a></h3>
+<p>Giá thô và log giá của BTC cùng giá thô SPY <strong>không dừng</strong> (ADF p ≈ 0.83–0.99, KPSS p = 0.01) do có xu hướng nên trung bình thay đổi theo thời gian. Log return, sai phân bậc 1 và Box-Cox kèm sai phân đều <strong>dừng</strong> ở cả ADF, PP và KPSS. Log hoặc Box-Cox một mình chỉ ổn định phương sai, không bỏ được xu hướng; cần thêm sai phân. Vì vậy các bước sau làm việc trên return, không phải giá.</p>
+</section>
+<section id="phan-ra">
+<h3>1.3 Phân rã<a class="headerlink" href="#phan-ra" title="Link to this heading">#</a></h3>
+<p>Tỉ lệ phương sai phần dư:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Chuỗi</p></th>
+<th class="head"><p>additive</p></th>
+<th class="head"><p>multiplicative</p></th>
+<th class="head"><p>STL</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BTC giá</p></td>
+<td><p>0.0009</p></td>
+<td><p>0.0009</p></td>
+<td><p>0.0029</p></td>
+</tr>
+<tr class="row-odd"><td><p>ETH volume</p></td>
+<td><p>0.127</p></td>
+<td><p>0.113</p></td>
+<td><p>0.171</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Phần dư của giá BTC rất nhỏ nhưng chủ yếu do xu hướng chi phối phương sai, nên không kết luận được rằng giá BTC có mùa vụ tuần. Volume ETH có mùa vụ tuần thật: xu hướng và mùa vụ giải thích khoảng 83–89% biến động. Multiplicative nhỉnh hơn additive trên volume (0.113 so với 0.127), gợi ý biên độ mùa vụ tăng theo mức volume. STL cho phần dư lớn hơn, có thể do <code class="docutils literal notranslate"><span class="pre">robust=True</span></code> làm cú sốc ở lại phần dư (chưa kiểm chứng trực tiếp); đó là tính chất ta cần để bắt anomaly. Chỉ số của mô hình nhân phải đưa về đơn vị gốc mới so sánh được.</p>
+</section>
+<section id="eda-va-dac-trung">
+<h3>1.4 EDA và đặc trưng<a class="headerlink" href="#eda-va-dac-trung" title="Link to this heading">#</a></h3>
+<p>Log return dao động quanh 0, thấp nhất −0.465 (12/03/2020). PACF chỉ vượt ngưỡng ở lag 1 và 2 (cùng lag 31, 33 nhiều khả năng do ngẫu nhiên), tương quan lớn nhất khoảng 0.05, nên return gần như nhiễu trắng. Độ lệch chuẩn trượt 30 ngày từ 0.0089 đến 0.1036, tức mức biến động thay đổi hơn 11 lần theo thời gian (volatility clustering). Bảng đặc trưng có 17 cột (1 return + 16 feature) trên 2920 ngày; các feature sin/cos có mean ≈ 0, std ≈ 0.707 (= 1/√2) và min/max ≈ ±1 đúng lý thuyết.</p>
+</section>
+<section id="anomaly">
+<h3>1.5 Anomaly<a class="headerlink" href="#anomaly" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Phương pháp</p></th>
+<th class="head"><p>Số điểm cờ</p></th>
+<th class="head"><p>COVID</p></th>
+<th class="head"><p>Luna</p></th>
+<th class="head"><p>FTX</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Z-score (vượt 3 độ lệch chuẩn)</p></td>
+<td><p>50 (1.7%)</p></td>
+<td><p>có</p></td>
+<td><p>có</p></td>
+<td><p>có</p></td>
+</tr>
+<tr class="row-odd"><td><p>Isolation Forest (cửa sổ 7 ngày)</p></td>
+<td><p>30 (≈ 1%)</p></td>
+<td><p>có</p></td>
+<td><p>không</p></td>
+<td><p>không</p></td>
+</tr>
+<tr class="row-even"><td><p>STL + MAD (&gt; 5 MAD)</p></td>
+<td><p>284 (9.7%)</p></td>
+<td><p>có</p></td>
+<td><p>có</p></td>
+<td><p>có</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Độ trùng Jaccard giữa các cặp chỉ 0.05–0.16: mỗi phương pháp định nghĩa “bất thường” khác nhau. Z-score cờ nhiều hơn khoảng 6 lần mức 0.27% của phân phối chuẩn (khoảng 8 ngày), cho thấy return có đuôi dày. STL + MAD bắt cả ba sự kiện nhưng cờ gần 10% chuỗi do ngưỡng chọn tay, nên độ bao phủ cao không đồng nghĩa chính xác. Số điểm cờ của Isolation Forest do tham số <code class="docutils literal notranslate"><span class="pre">contamination=0.01</span></code> đặt trước nên không so trực tiếp với hai phương pháp còn lại; nó bỏ sót Luna và FTX chủ yếu vì tham số này quá thấp (thử bổ sung ngoài notebook: <code class="docutils literal notranslate"><span class="pre">contamination</span></code> = 0.02 bắt được FTX, 0.05 bắt được cả Luna).</p>
+</section>
+<section id="du-bao-va-ro-ri-du-lieu">
+<h3>1.6 Dự báo và rò rỉ dữ liệu<a class="headerlink" href="#du-bao-va-ro-ri-du-lieu" title="Link to this heading">#</a></h3>
+<p>Chia 80/20 theo thời gian, Random Forest, so với baseline:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mục tiêu</p></th>
+<th class="head"><p>Random Forest MAE</p></th>
+<th class="head"><p>Baseline</p></th>
+<th class="head"><p>Kết luận</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>return ngày mai</p></td>
+<td><p>0.01697</p></td>
+<td><p>trung bình train 0.01688</p></td>
+<td><p>không thắng</p></td>
+</tr>
+<tr class="row-odd"><td><p>|return| ngày mai</p></td>
+<td><p>0.01203</p></td>
+<td><p>trung bình 0.01469; hôm qua 0.01593</p></td>
+<td><p>thắng khoảng 18% và 25%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Hướng đi của giá khó đoán, phù hợp với PACF gần nhiễu trắng. Độ lớn biến động đoán được vì biến động đến theo từng đợt; feature quan trọng nhất là <code class="docutils literal notranslate"><span class="pre">std30</span></code> (0.204).</p>
+<p>Bài học rò rỉ: bản đầu dùng thành phần <code class="docutils literal notranslate"><span class="pre">seasonal</span></code> của STL tính trên toàn chuỗi, làm Random Forest có vẻ thắng baseline ở mục tiêu return (MAE 0.01638). Bỏ feature đó thì mô hình thua (0.01747). Thành phần này có tương quan −0.17 với return ngày mai vì STL đã dùng thông tin của các ngày sau. Mọi feature tại thời điểm t chỉ được dùng dữ liệu đến t.</p>
+</section>
+<section id="granger">
+<h3>1.7 Granger<a class="headerlink" href="#granger" title="Link to this heading">#</a></h3>
+<p>Ở ngưỡng Bonferroni 0.01 (cho 5 lag) có 5 cạnh: SPY→AAPL, SPY→NVDA, AAPL→NVDA, AAPL→SPY, BTC→ETH. Đây là khả năng dự báo, không phải nhân quả: nhóm cổ phiếu Mỹ gắn chặt với nhau (SPY là quỹ chỉ số chứa AAPL và NVDA), nên liên hệ có hướng có thể do yếu tố chung hoặc quan hệ hai chiều (giả thuyết, chưa kiểm chứng riêng). Cạnh BTC→ETH cần thận trọng vì crypto giao dịch 24/7 còn dữ liệu căn theo ngày chứng khoán. Chưa hiệu chỉnh cho 30 cặp kiểm định nên một số cạnh có thể là ngẫu nhiên.</p>
+</section>
+</section>
+<section id="text-imdb-50k-cam-xuc-pos-neg">
+<h2>2. Text (IMDB 50K, cảm xúc pos/neg)<a class="headerlink" href="#text-imdb-50k-cam-xuc-pos-neg" title="Link to this heading">#</a></h2>
+<section id="eda-va-chuan-hoa">
+<h3>2.1 EDA và chuẩn hóa<a class="headerlink" href="#eda-va-chuan-hoa" title="Link to this heading">#</a></h3>
+<p>Độ dài hai lớp gần như bằng nhau (229.5 và 232.8 từ trung bình, phân phối lệch phải). Mann-Whitney cho p = 0.029 nhưng chênh lệch chỉ khoảng 1.4%: có ý nghĩa thống kê, ý nghĩa thực tế rất nhỏ. Từ phổ biến của hai lớp gần giống nhau (movie, film, one, like); khác biệt nằm ở từ cảm xúc (bad ở neg; great, well, love ở pos). TTR theo review 0.658 và 0.652; độ dốc Zipf −1.14, gần lý thuyết.</p>
+<p>Pipeline chuẩn hóa giảm từ vựng từ 243.886 xuống 77.433; bước giảm nhiều nhất là bỏ số và ký tự đặc biệt (205.601 → 77.433) vì dấu câu dính vào từ.</p>
+</section>
+<section id="tokenization">
+<h3>2.2 Tokenization<a class="headerlink" href="#tokenization" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Cách</p></th>
+<th class="head"><p>Vocab</p></th>
+<th class="head"><p>OOV test</p></th>
+<th class="head"><p>Độ dài token TB</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Word (NLTK)</p></td>
+<td><p>38.124</p></td>
+<td><p>1.9%</p></td>
+<td><p>4.34</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sentence</p></td>
+<td><p>60.664</p></td>
+<td><p>98.1%</p></td>
+<td><p>104.9</p></td>
+</tr>
+<tr class="row-even"><td><p>Character</p></td>
+<td><p>28</p></td>
+<td><p>0%</p></td>
+<td><p>1.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>BPE (8000)</p></td>
+<td><p>7.887</p></td>
+<td><p>0%</p></td>
+<td><p>3.77</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Token càng dài thì càng thưa và càng dễ OOV. BPE cho vocab nhỏ hơn word khoảng 5 lần mà không có OOV nhờ chia từ hiếm thành mảnh quen.</p>
+</section>
+<section id="stop-words-stemming">
+<h3>2.3 Stop words, stemming<a class="headerlink" href="#stop-words-stemming" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Biến thể</p></th>
+<th class="head"><p>Naive Bayes 5-fold</p></th>
+<th class="head"><p></p></th>
+<th class="head"><p>Biến thể</p></th>
+<th class="head"><p>Logistic Regression 5-fold</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>giữ nguyên</p></td>
+<td><p>0.8416</p></td>
+<td><p></p></td>
+<td><p>không xử lý</p></td>
+<td><p>0.8853</p></td>
+</tr>
+<tr class="row-odd"><td><p>bỏ stop words</p></td>
+<td><p>0.8546</p></td>
+<td><p></p></td>
+<td><p>Porter</p></td>
+<td><p>0.8838</p></td>
+</tr>
+<tr class="row-even"><td><p>bỏ stop words, giữ phủ định</p></td>
+<td><p>0.8548</p></td>
+<td><p></p></td>
+<td><p>Snowball</p></td>
+<td><p>0.8841</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>WordNet</p></td>
+<td><p>0.8840</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Bỏ stop words giúp khoảng 1.3 điểm (std ≈ 0.004); giữ từ phủ định không giúp thêm. MI trung bình rất nhỏ và gần như không đổi nên không dùng được để kết luận. Stemming/lemmatization không có khác biệt đáng kể (chênh lệch nhỏ hơn độ lệch chuẩn khoảng 0.002), dù collision rate khác nhau nhiều (0%, 28.6%, 41.8%, 9.0%): với 20.000 review mô hình đã thấy đủ dạng từ.</p>
+</section>
+<section id="vector-hoa">
+<h3>2.4 Vector hóa<a class="headerlink" href="#vector-hoa" title="Link to this heading">#</a></h3>
+<p>Cosine trong lớp xấp xỉ giữa lớp (ví dụ BoW 0.527 và 0.523) và silhouette gần 0 (0.001–0.031): hai lớp cảm xúc chồng lên nhau trong không gian không giám sát, dù bộ phân loại có giám sát đạt khoảng 88%. Cảm xúc là tín hiệu tinh tế còn cấu trúc chính của dữ liệu là chủ đề phim. Sparsity 99.2–99.7%; thêm n-gram làm tăng số chiều (16.815 → 103.036) nhưng không cải thiện silhouette. Word2Vec trung bình có cosine rất cao giữa mọi cặp review, có thể do từ phổ biến chi phối (chưa kiểm chứng).</p>
+</section>
+<section id="sentence-embeddings">
+<h3>2.5 Sentence embeddings<a class="headerlink" href="#sentence-embeddings" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Linear SVM</p></th>
+<th class="head"><p>K-Means acc</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>TF-IDF toàn văn</p></td>
+<td><p>0.8858</p></td>
+<td><p>0.5337</p></td>
+</tr>
+<tr class="row-odd"><td><p>MiniLM (128 token)</p></td>
+<td><p>0.7958</p></td>
+<td><p>0.5845</p></td>
+</tr>
+<tr class="row-even"><td><p>TF-IDF (100 từ đầu)</p></td>
+<td><p>0.8125</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Khoảng cách phần lớn đến từ việc MiniLM chỉ đọc 128 token đầu: khi TF-IDF cũng chỉ nhìn 100 từ đầu thì đạt 0.8125, gần với MiniLM. K-Means của cả hai gần mức ngẫu nhiên.</p>
+</section>
+</section>
+<section id="so-sanh-hai-phan-va-bai-hoc-chung">
+<h2>3. So sánh hai phần và bài học chung<a class="headerlink" href="#so-sanh-hai-phan-va-bai-hoc-chung" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Chủ đề</p></th>
+<th class="head"><p>Time series</p></th>
+<th class="head"><p>Text</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kỹ thuật đơn giản có thắng không</p></td>
+<td><p>linear thắng đa thức và spline</p></td>
+<td><p>không xử lý không thua stemming/lemmatization</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ý nghĩa thống kê và thực tế</p></td>
+<td><p>Z-score nhiều gấp 6 lần chuẩn nhưng chỉ 1.7%</p></td>
+<td><p>Mann-Whitney p = 0.029 nhưng chênh 1.4%</p></td>
+</tr>
+<tr class="row-even"><td><p>So sánh phải công bằng</p></td>
+<td><p>Isolation Forest bị <code class="docutils literal notranslate"><span class="pre">contamination</span></code> chi phối</p></td>
+<td><p>MiniLM bị cắt 128 token</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rò rỉ dữ liệu</p></td>
+<td><p>STL toàn chuỗi làm feature</p></td>
+<td><p>Vectorizer đặt trong Pipeline để tránh rò rỉ giữa các fold</p></td>
+</tr>
+<tr class="row-even"><td><p>Có giám sát và không giám sát</p></td>
+<td><p>đoán được độ lớn biến động nhưng không đoán được hướng đi (return)</p></td>
+<td><p>phân loại đạt khoảng 88% nhưng silhouette gần 0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Điểm chung: một kỹ thuật tiền xử lý không tự động tốt hơn; giá trị của nó phụ thuộc mô hình và bài toán, và phải được kiểm chứng bằng chỉ số có baseline, không chỉ bằng cảm giác.</p>
+</section>
+<section id="han-che">
+<h2>4. Hạn chế<a class="headerlink" href="#han-che" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Các thí nghiệm mô hình dùng một seed và mẫu con; chênh lệch nhỏ chưa được kiểm chứng bằng lặp nhiều seed hoặc walk-forward.</p></li>
+<li><p>Time series: chưa thử khoảng trống dài; ngưỡng 5 MAD của anomaly chọn tay; Granger chưa hiệu chỉnh cho 30 cặp và chưa căn lại múi giờ giữa crypto và chứng khoán; thử nghiệm <code class="docutils literal notranslate"><span class="pre">contamination</span></code> chưa nằm trong notebook.</p></li>
+<li><p>Text: các giải thích về phủ định (Naive Bayes) và Word2Vec chưa được kiểm chứng; so sánh embedding chịu ảnh hưởng của độ dài cắt văn bản.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="06_text.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Text – IMDB 50K Movie Reviews</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tom-tat">0. Tóm tắt</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-series-20182025">1. Time Series (2018–2025)</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dien-khuyet">1.1 Điền khuyết</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tinh-dung">1.2 Tính dừng</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#phan-ra">1.3 Phân rã</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#eda-va-dac-trung">1.4 EDA và đặc trưng</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#anomaly">1.5 Anomaly</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#du-bao-va-ro-ri-du-lieu">1.6 Dự báo và rò rỉ dữ liệu</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#granger">1.7 Granger</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-imdb-50k-cam-xuc-pos-neg">2. Text (IMDB 50K, cảm xúc pos/neg)</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#eda-va-chuan-hoa">2.1 EDA và chuẩn hóa</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tokenization">2.2 Tokenization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stop-words-stemming">2.3 Stop words, stemming</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#vector-hoa">2.4 Vector hóa</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sentence-embeddings">2.5 Sentence embeddings</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#so-sanh-hai-phan-va-bai-hoc-chung">3. So sánh hai phần và bài học chung</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#han-che">4. Hạn chế</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Trần Minh Tiến - 24127130
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
