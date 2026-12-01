@@ -1,7 +1,7 @@
 # Data Preprocessing Project
 
-- **Họ tên:** <điền>
-- **MSSV:** <điền>
+- **Họ tên:** Trần Minh Tiến
+- **MSSV:** 24127130
 
 ## Chủ đề
 - **Phần (a) – Time Series (tài chính):** giá đóng cửa và volume hằng ngày của BTC-USD, ETH-USD, SPY, GLD, AAPL, NVDA (2018-01-01 → 2025-12-31), tải bằng `yfinance`.
